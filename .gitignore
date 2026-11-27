@@ -1,0 +1,12 @@
+# Evidencias privadas y secretos
+05-Evidencias/privado/*
+!05-Evidencias/privado/.gitkeep
+user_flag.txt
+root_flag.txt
+id_rsa
+id_dsa
+*.pem
+*.key
+*.ppk
+*.pcap
+*.pcapng

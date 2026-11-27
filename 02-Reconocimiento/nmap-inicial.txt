@@ -1,0 +1,8 @@
+LAB-019 — Wgel CTF
+Objetivo: 10.65.129.9
+
+PORT   STATE SERVICE VERSION
+22/tcp open  ssh     OpenSSH 7.2p2 Ubuntu 4ubuntu2.8
+80/tcp open  http    Apache httpd 2.4.18 ((Ubuntu))
+
+Nota: salida resumida de los servicios y versiones observados durante el reconocimiento. No contiene datos de autenticación.
