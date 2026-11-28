@@ -1,37 +1,23 @@
-# Explotación y escalada — LAB-019 Wgel CTF
-
-## Cadena completa
-
-Nmap → Apache/Gobuster → /sitemap/.ssh/id_rsa → SSH como jessie → sudo wget escribe una regla sudoers → sudo /bin/bash → root.
+# Acceso inicial y escalada — LAB-019
 
 ## 1. Descubrimiento de la clave
 
-La inspección inicial de la página web dejó una pista con el nombre Jessie. Gobuster encontró /sitemap/. El listado disponible en /sitemap/.ssh/ reveló id_rsa. La clave privada se descargó para utilizarla durante la práctica; no se publica ni se conserva en este repositorio.
+La enumeración web encontró el directorio `/sitemap/.ssh/` y el archivo `id_rsa`. La clave se descargó para usarla durante la sesión SSH. No se conserva ni publica aquí.
 
-## 2. Acceso como jessie
+## 2. Acceso SSH como Jessie
 
-Se corrigieron los permisos locales de la clave con chmod 600 y se inició una sesión SSH en 10.65.129.9 como jessie. La identidad y los privilegios disponibles se revisaron con id y sudo -l.
+En la máquina de práctica se ajustaron los permisos de la clave descargada y se abrió la sesión SSH como `jessie`. La secuencia de referencia aparece en [COMANDOS.md](../06-Comandos/COMANDOS.md).
 
-## 3. Sudo/Wget a root
+## 3. Escalada de privilegios
 
-La regla sudo permitía ejecutar /usr/bin/wget como root. La explotación usó la función de Wget para guardar una descarga en una ruta elegida:
-
-1. En /tmp del objetivo se preparó un archivo sudoers con una línea que autorizaba /bin/bash como root para jessie.
-2. Python HTTP server sirvió ese archivo en 127.0.0.1:8000.
-3. Desde la sesión SSH se ejecutó sudo /usr/bin/wget contra esa URL local y se indicó /etc/sudoers.d/jessie como destino.
-4. La consulta sudo -l mostró que /bin/bash ya podía ejecutarse como root sin contraseña.
-5. sudo /bin/bash abrió la shell root. id verificó uid 0.
-
-La diferencia clave es que Bash no estaba autorizado directamente al principio; wget con privilegios permitió instalar la regla que concedió ese acceso.
+La revisión de sudo mostró que Jessie podía ejecutar `/bin/bash` como root sin contraseña. Se inició esa shell y `whoami` confirmó el contexto root.
 
 ## 4. Banderas
 
-Se verificó la bandera de usuario en ~/Documents/user_flag.txt y la de root en /root/root_flag.txt. Sus valores se omiten del repositorio público.
+Durante el laboratorio se verificaron la bandera de usuario y la de root. Los valores se han omitido de la publicación pública; las rutas observadas fueron `~/Documents/user_flag.txt` y `/root/root_flag.txt`.
 
 ## Mitigaciones
 
-- Retirar y rotar la clave privada expuesta.
-- Desactivar el listado de directorios y revisar rutas web no enlazadas desde la portada.
-- Evitar conceder sudo a herramientas que permiten elegir una URL y un archivo de salida.
-- Aplicar mínimo privilegio y revisar cambios en sudoers.
-- Validar la sintaxis con visudo -c antes de desplegar reglas.
+- Eliminar la clave privada del directorio web, rotarla y revisar si fue reutilizada.
+- Desactivar el listado de directorios y auditar el contenido publicado.
+- Retirar la regla amplia de sudo para `/bin/bash`; aplicar mínimo privilegio.

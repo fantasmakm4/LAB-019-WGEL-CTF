@@ -1,30 +1,11 @@
-# Hallazgos técnicos — LAB-019 Wgel CTF
+# Hallazgos públicos — LAB-019
 
-## Reconocimiento
+- Servicios abiertos observados: SSH (22/tcp) y HTTP (80/tcp).
+- La página de Apache contenía un comentario que apuntaba al usuario Jessie.
+- Gobuster encontró `/sitemap/`.
+- El listado accesible de `/sitemap/.ssh/` reveló el nombre de un archivo de clave SSH privada.
+- La clave expuesta permitió acceso SSH como Jessie.
+- Una regla de sudo permitió ejecutar `/bin/bash` como root.
+- El acceso root se confirmó con `whoami`.
 
-- Objetivo TryHackMe: 10.65.129.9.
-- 22/tcp: OpenSSH 7.2p2 Ubuntu 4ubuntu2.8.
-- 80/tcp: Apache httpd 2.4.18 (Ubuntu).
-
-## Enumeración y acceso
-
-- La portada web incluía una pista sobre Jessie.
-- Gobuster encontró /sitemap/.
-- El listado de /sitemap/.ssh/ expuso id_rsa.
-- La clave permitió autenticación SSH como jessie.
-- La clave privada no se incluye en esta publicación.
-
-## Escalada y resultado
-
-- sudo -l mostró autorización para ejecutar wget como root.
-- Wget se utilizó para instalar una regla en /etc/sudoers.d/jessie.
-- La regla permitió ejecutar /bin/bash como root.
-- id verificó uid 0(root).
-- Las banderas se comprobaron en ~/Documents/user_flag.txt y /root/root_flag.txt; sus valores se omiten.
-
-## Recomendaciones
-
-- Retirar y rotar claves privadas expuestas.
-- Desactivar listados de directorios y revisar rutas web.
-- Aplicar mínimo privilegio a sudo y retirar el permiso de escritura privilegiada mediante wget.
-- Auditar cambios en sudoers y validar la sintaxis con visudo -c.
+Los valores de las banderas, la clave privada y credenciales están omitidos.
